@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生成AIインスタリール作成ガイド（Muse版）試作</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Hiragino Sans", sans-serif; background: #faf7f2; color: #26221d; line-height: 1.7; }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 20px 16px 48px; }
+  .badge { display: inline-block; background: #26221d; color: #fff; font-size: 12px; padding: 2px 10px; border-radius: 999px; }
+  h1 { font-size: 22px; line-height: 1.4; margin: 10px 0 8px; }
+  .lead { font-size: 14px; color: #55504a; }
+  .steps { display: flex; gap: 4px; margin: 18px 0 6px; flex-wrap: wrap; }
+  .steps span { background: #fff; border: 1px solid #e3ddd2; border-radius: 999px; font-size: 12px; padding: 4px 10px; }
+  section { background: #fff; border: 1px solid #e3ddd2; border-radius: 14px; padding: 16px; margin-top: 16px; }
+  h2 { font-size: 17px; margin-bottom: 8px; }
+  p, li { font-size: 14px; }
+  ul { padding-left: 20px; }
+  .say { background: #f3efe7; border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-top: 10px; }
+  .say b { display: block; font-size: 12px; color: #8a8172; margin-bottom: 2px; }
+  .note { font-size: 12px; color: #8a8172; margin-top: 10px; }
+  .toggle-row { display: flex; align-items: center; gap: 10px; background: #f3efe7; border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
+  .toggle-row label { font-size: 14px; font-weight: 600; cursor: pointer; }
+  .toggle-row input { width: 20px; height: 20px; accent-color: #b3543f; }
+  .gender { display: flex; gap: 8px; margin: 6px 0 12px; }
+  .gender button { flex: 1; padding: 8px; border-radius: 10px; border: 1px solid #e3ddd2; background: #fff; font-size: 14px; cursor: pointer; }
+  .gender button.on { background: #26221d; color: #fff; border-color: #26221d; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .card { border: 1px solid #e3ddd2; border-radius: 12px; overflow: hidden; cursor: pointer; background: #fff; }
+  .card.sel { outline: 3px solid #b3543f; }
+  .card img { width: 100%; aspect-ratio: 9/16; object-fit: cover; display: block; }
+  .card .meta { padding: 8px 10px; }
+  .card .name { font-weight: 700; font-size: 14px; }
+  .card .sub { font-size: 12px; color: #55504a; }
+  .card .outfit { font-size: 12px; color: #8a8172; }
+  .season-name { color: #b3543f; }
+  footer { margin-top: 20px; font-size: 12px; color: #8a8172; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">Muse版・試作（ブランチ確認用）</span>
+  <h1>初心者向け｜Museだけで作る生成AIインスタリール作成ガイド</h1>
+  <p class="lead">本人画像を選んで、テーマを1つ選ぶだけ。画像生成から動画化、編集まで Muse が行います。</p>
+  <div class="steps">
+    <span>① 本人画像を選ぶ</span><span>② テーマを選ぶ</span><span>③ 画像を作る</span><span>④ 動画にする</span><span>⑤ 編集して完成</span>
+  </div>
+
+  <section>
+    <h2>① 本人画像を選ぶ</h2>
+    <ul>
+      <li>顔が大きく写っている（胸から上が目安）</li>
+      <li>正面に近い向き、明るい場所で撮れている</li>
+      <li>サングラスやマスクで顔が隠れていない</li>
+    </ul>
+    <p style="font-size:14px;margin-top:8px;">加工アプリで作った「キャラクター化した自分の顔」でも構いません。写真がなければ、昼間の窓辺で自撮りした1枚で大丈夫です。</p>
+    <div class="say"><b>Muse への送り方（写真を添付して）</b>「この写真を私の顔の基準にして、リールを作りたいです。」</div>
+    <p class="note">使えるのは、自分自身の写真か、許可をもらった人の写真だけです。他人の写真や有名人の写真は使わないでください。</p>
+  </section>
+
+  <section>
+    <h2>② テーマを1つ選ぶ</h2>
+    <div class="toggle-row">
+      <input type="checkbox" id="season" checked>
+      <label for="season">今の季節に合わせる（秋冬に置換）</label>
+    </div>
+    <div class="gender">
+      <button id="g-f" class="on" type="button">女性</button>
+      <button id="g-m" type="button">男性</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="say"><b>Muse への伝え方</b><span id="say-theme">「テーマは『かき氷』でお願いします。今の季節に合わせてください。」</span></div>
+    <p class="note">季節置換では、象徴アイテム・飲み物・服装・背景の季節の小物だけを替えます。季節外れの小物（風鈴・蚊取り線香・浮き輪など）は足さずに外します。テーマの場所と構図はそのままです。</p>
+  </section>
+
+  <section>
+    <h2>③ 画像を作る</h2>
+    <p>Muse が選んだテーマで、ポーズや画角の違う画像をまとめて作ります。あなたは気に入ったものを選ぶだけ。顔は①の基準で全て統一され、服装もテーマと季節に合わせて統一されます。</p>
+  </section>
+
+  <section>
+    <h2>④ 動画にする</h2>
+    <p>選んだ画像を Muse が動画にします。画像をゆっくり拡大したり横に流したりして動きを付けるので、表情が崩れる心配はありません。あなたがやることはありません。</p>
+  </section>
+
+  <section>
+    <h2>⑤ 編集して完成</h2>
+    <p>Muse が動画をつないで仕上げます。縦型9:16・音なしで書き出し、最後にフォローを促す画像を5秒追加し、投稿用のキャプション文も一緒に渡します。あなたは Instagram に上げて、好きな音源を付けるだけです。</p>
+    <div class="say"><b>キャプションの例</b>「全部AI。Museで作りました。」</div>
+  </section>
+
+  <footer>注意：本人または権利を持つ以外の画像は使用しないでください。生成画像は肖像権・著作権に配慮し、第三者の写真を無断でアップロードしないでください。</footer>
+</div>
+
+<script>
+const THEMES = [
+  { id:"01-kakigori", name:"かき氷", item:"かき氷を持つ", outfit:"サイケ柄ホルターネック＋デニムショーツ", sName:"ホットコーヒー", sItem:"ホットコーヒーを両手で持つ", sOutfit:"クリーム色ニット＋キャメルコート", sNote:"屋台→キッチンカー／カフェ前" },
+  { id:"02-ameagari", name:"雨上がり", item:"傘と濡れた石畳", outfit:"薄手のシャツワンピース", sName:"秋雨上がり", sItem:"傘と濡れた石畳、落ち葉", sOutfit:"トレンチコート＋ブーツ", sNote:"季節の小物は落ち葉に" },
+  { id:"03-mugicha", name:"麦茶", item:"麦茶のグラス", outfit:"ノースリーブワンピース", sName:"ホットほうじ茶", sItem:"湯のみでほうじ茶", sOutfit:"カーディガンの重ね着", sNote:"グラス→湯のみ" },
+  { id:"04-pool", name:"プール", item:"プールサイド", outfit:"水着＋シャツ羽織り", sName:"冬の室内プール", sItem:"室内プール／ナイトプールのほとり", sOutfit:"コートを羽織る", sNote:"浮き輪は外す" },
+  { id:"05-beach", name:"ビーチ", item:"麦わら帽子と海", outfit:"白ワンピース＋サンダル", sName:"冬の海", sItem:"冬の海辺を散歩", sOutfit:"コート＋ニット帽＋ブーツ", sNote:"麦わら帽子→ニット帽。泳がない" },
+  { id:"06-ishidan", name:"石段", item:"石段に立つ", outfit:"ブラウス＋ロングスカート", sName:"紅葉の石段", sItem:"紅葉と落ち葉の石段", sOutfit:"ロングコート", sNote:"背景に紅葉を足す" },
+  { id:"07-hanabi", name:"手花火", item:"線香花火の光", outfit:"浴衣", sName:"ランタンの灯り", sItem:"ランタン／キャンドルの小さな光", sOutfit:"ニット＋コート", sNote:"線香花火→温かい小さな光" },
+  { id:"08-y2k", name:"Y2K", item:"Y2Kファッション", outfit:"Y2Kの夏コーデ", sName:"Y2K秋冬", sItem:"Y2Kファッションはそのまま", sOutfit:"レイヤード＋ブーツで厚みを足す", sNote:"スタイルは変えない" },
+  { id:"09-engawa", name:"縁側", item:"風鈴のある縁側", outfit:"夏のワンピース", sName:"干し柿の縁側", sItem:"軒下に干し柿を吊るす", sOutfit:"カーディガンの重ね着", sNote:"風鈴は外す。こたつは使わない" },
+  { id:"10-80s", name:"80s", item:"80sレトロ", outfit:"80sの夏コーデ", sName:"80s秋冬", sItem:"80sレトロはそのまま", sOutfit:"レトロなコート＋スカーフ", sNote:"季節だけ進める" },
+  { id:"11-cafe", name:"街角", item:"街角のカフェ前", outfit:"Tシャツ＋デニム", sName:"イルミネーションの街角", sItem:"イルミネーションの街角", sOutfit:"コート＋マフラー", sNote:"夜景にイルミネーションを足す" },
+  { id:"12-rooftop", name:"屋上", item:"屋上と青空", outfit:"キャミソール＋カーディガン", sName:"夕方の屋上", sItem:"日没の早い冬の夕景、ホットドリンクの缶", sOutfit:"コート＋マフラー", sNote:"青空→冬の夕方" },
+];
+let gender = "female", selected = 0;
+const grid = document.getElementById("grid");
+const seasonBox = document.getElementById("season");
+function render() {
+  const on = seasonBox.checked;
+  grid.innerHTML = THEMES.map((t, i) => `
+    <div class="card ${i===selected?"sel":""}" data-i="${i}">
+      <img src="Images/${gender}-${t.id}.webp" alt="${t.name}">
+      <div class="meta">
+        <div class="name">${on ? t.name + ' <span class="season-name">→ ' + t.sName + "</span>" : t.name}</div>
+        <div class="sub">${on ? t.sItem : t.item}</div>
+        <div class="outfit">${on ? t.sOutfit : t.outfit}</div>
+        ${on ? '<div class="outfit">' + t.sNote + "</div>" : ""}
+      </div>
+    </div>`).join("");
+  grid.querySelectorAll(".card").forEach(c => c.addEventListener("click", () => {
+    selected = Number(c.dataset.i); render();
+  }));
+  const t = THEMES[selected];
+  document.getElementById("say-theme").textContent =
+    "「テーマは『" + t.name + "』でお願いします。" + (on ? "今の季節に合わせてください。" : "") + "」";
+}
+seasonBox.addEventListener("change", render);
+document.getElementById("g-f").addEventListener("click", e => { gender = "female"; e.target.classList.add("on"); document.getElementById("g-m").classList.remove("on"); render(); });
+document.getElementById("g-m").addEventListener("click", e => { gender = "male"; e.target.classList.add("on"); document.getElementById("g-f").classList.remove("on"); render(); });
+render();
+</script>
+</body>
+</html>
