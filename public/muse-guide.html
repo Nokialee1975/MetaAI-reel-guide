@@ -70,8 +70,9 @@
       <button id="g-m" type="button">男性</button>
     </div>
     <div class="grid" id="grid"></div>
+    <p id="conv-line" style="font-size:14px;margin:10px 0 4px;"></p>
     <div class="say"><b>Muse への伝え方</b><span id="say-theme">「テーマは『かき氷』でお願いします。今の季節に合わせてください。」</span></div>
-    <p class="note">季節置換では、象徴アイテム・飲み物・服装・背景の季節の小物だけを替えます。季節外れの小物（風鈴・蚊取り線香・浮き輪など）は足さずに外します。テーマの場所と構図はそのままです。</p>
+    <p class="note">チェックを入れると、Muse が今の季節に合わせて作ります。</p>
   </section>
 
   <section>
@@ -117,16 +118,16 @@ function render() {
     <div class="card ${i===selected?"sel":""}" data-i="${i}">
       <img src="Images/${gender}-${t.id}.webp" alt="${t.name}">
       <div class="meta">
-        <div class="name">${on ? t.name + ' <span class="season-name">→ ' + t.sName + "</span>" : t.name}</div>
-        <div class="sub">${on ? t.sItem : t.item}</div>
-        <div class="outfit">${on ? t.sOutfit : t.outfit}</div>
-        ${on ? '<div class="outfit">' + t.sNote + "</div>" : ""}
+        <div class="name">${t.name}</div>
       </div>
     </div>`).join("");
   grid.querySelectorAll(".card").forEach(c => c.addEventListener("click", () => {
     selected = Number(c.dataset.i); render();
   }));
   const t = THEMES[selected];
+  document.getElementById("conv-line").textContent = on
+    ? "今の季節（秋冬）では：" + t.name + " → " + t.sName
+    : "元の季節（夏）のまま作ります。";
   document.getElementById("say-theme").textContent =
     "「テーマは『" + t.name + "』でお願いします。" + (on ? "今の季節に合わせてください。" : "") + "」";
 }
